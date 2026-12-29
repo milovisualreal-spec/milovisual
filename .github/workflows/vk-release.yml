@@ -1,0 +1,40 @@
+name: VK release notification
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Тег для тестовой публикации"
+        required: false
+        default: "v0.0.0-test"
+      name:
+        description: "Название релиза"
+        required: false
+        default: "Тестовый релиз"
+      body:
+        description: "Описание релиза"
+        required: false
+        default: "Проверка уведомления о новом релизе."
+
+permissions:
+  contents: read
+
+jobs:
+  notify-vk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить файлы репозитория
+        uses: actions/checkout@v4
+
+      - name: Установить Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Опубликовать релиз во ВКонтакте
+        env:
+          VK_TOKEN: ${{ secrets.VK_TOKEN }}
+          VK_GROUP_ID: ${{ secrets.VK_GROUP_ID }}
+        run: node scripts/vk_release_notify.mjs
